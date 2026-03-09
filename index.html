@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campo Minado HTML - Responsivo</title>
+    <style>
+        :root {
+            --grid-gap: 8px;
+            --background-color: #212529;
+            --cell-color-initial: #6c757d;   
+            --cell-color-named-html: #e34f26; /* Laranja HTML */
+            --cell-color-revealed: #ffffff; 
+            --text-color-light: #ffffff;
+            --text-color-dark: #000000;
+            --border-color: #dee2e6;
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--background-color);
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        h1 {
+            color: #f8f9fa;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .grid-container {
+            display: grid;
+            width: 100%;
+            max-width: 1400px;
+            grid-template-columns: repeat(10, 1fr);
+            gap: var(--grid-gap);
+        }
+
+        .cell {
+            aspect-ratio: 1 / 1; 
+            width: 100%;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-weight: bold;
+            padding: 5px;
+            box-sizing: border-box;
+            transition: transform 0.3s ease, background-color 0.3s, color 0.3s;
+            user-select: none;
+            background-color: var(--cell-color-initial);
+            color: var(--text-color-light);
+            font-size: clamp(14px, 3vw, 24px);
+        }
+
+        .cell:not(.revealed):hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        .cell.named.type-html {
+            background-color: var(--cell-color-named-html);
+        }
+        
+        .cell.named {
+            color: var(--text-color-light);
+            font-size: clamp(10px, 1.8vw, 16px);
+            word-break: break-all;
+        }
+        
+        .cell.revealed {
+            background-color: var(--cell-color-revealed);
+            color: var(--text-color-dark);
+            border: 1px solid var(--border-color);
+            font-weight: normal;
+            cursor: default;
+            justify-content: center;
+            align-items: center;
+            padding: 8px;
+            font-size: clamp(9px, 1.2vw, 14px);
+            line-height: 1.2;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Campo Minado:Tags HTML</h1>
+<div class="grid-container" id="minefield"></div>
+
+<script>
+    const minefield = document.getElementById('minefield');
+    
+    // Lista expandida para 100 itens, apenas com HTML
+    const items = [
+        { type: 'html', name: '<color>', answer: 'cor do texto.' },
+        { type: 'html', name: '<background>', answer: 'fundo do elemento.' },
+        { type: 'html', name: '<background-color>', answer: 'cor de fundo.' },
+        { type: 'html', name: '<background-image>', answer: 'imagem de fundo.' },
+        { type: 'html', name: '<font-size>', answer: 'tamanho da fonte.' },
+        { type: 'html', name: '<font-family>', answer: 'tipo da fonte.' },
+        { type: 'html', name: '<font-weight>', answer: 'espessura da fonte.' },
+        { type: 'html', name: '<text-align>', answer: 'alinhamento do texto.' },
+        { type: 'html', name: '<text-decoration>', answer: 'decoração do texto.' },
+        { type: 'html', name: '<line-height>', answer: 'altura da linha.' },
+        { type: 'html', name: '<width>', answer: 'largura.' },
+        { type: 'html', name: '<height>', answer: 'altura.' },
+        { type: 'html', name: '<max-width>', answer: 'largura maxima.' },
+        { type: 'html', name: '<min-width>', answer: 'largura minima.' },
+        { type: 'html', name: '<margin>', answer: 'espaço externo.' },
+        { type: 'html', name: '<margin-top>', answer: 'margem superior.' },
+        { type: 'html', name: '<margin-bottom>', answer: 'margem inferior.' },
+        { type: 'html', name: '<padding>', answer: 'espaço interno.' },
+        { type: 'html', name: '<border>', answer: 'borda do elemento.' },
+        { type: 'html', name: '<border-radius>', answer: 'Artigo independente.' },
+        { type: 'html', name: '<display>', answer: 'Conteúdo lateral.' },
+        { type: 'html', name: '<position>', answer: 'Formulário de dados.' },
+        { type: 'html', name: '<top>', answer: 'Campo de entrada.' },
+        { type: 'html', name: '<left>', answer: 'Botão clicável.' },
+        { type: 'html', name: '<right>', answer: 'Rótulo de campo.' },
+        { type: 'html', name: '<bottom>', answer: 'Texto multilinhas.' },
+        { type: 'html', name: '<z-index>', answer: 'Lista de seleção.' },
+        { type: 'html', name: '<overflow>', answer: 'Item do select.' },
+        { type: 'html', name: '<opacity>', answer: 'Cria uma tabela.' },
+        { type: 'html', name: '<visibility>', answer: 'Linha da tabela.' },
+        { type: 'html', name: '<flex>', answer: 'Célula da tabela.' },
+        { type: 'html', name: '<flex-direction>', answer: 'Título da coluna.' },
+        { type: 'html', name: '<justify-content>', answer: 'Topo da tabela.' },
+        { type: 'html', name: '<align-items>', answer: 'Corpo da tabela.' },
+        { type: 'html', name: '<gap>', answer: 'Base da tabela.' },
+        { type: 'html', name: '<grid>', answer: 'Quebra de linha.' },
+        { type: 'html', name: '< grid-template-columns>', answer: 'Linha horizontal.' },
+        { type: 'html', name: '<grid-template-rows>', answer: 'Destaque importante.' },
+        { type: 'html', name: '<place-items>', answer: 'Ênfase em itálico.' },
+        { type: 'html', name: '<object-fit >', answer: 'Citação longa.' },
+        { type: 'html', name: '<box-shadow>', answer: 'Trecho de código.' },
+        { type: 'html', name: '<text-shadow>', answer: 'Texto formatado.' },
+        { type: 'html', name: '<cursor>', answer: 'Frame externo.' },
+        { type: 'html', name: '<transition>', answer: 'Raiz do documento.' },
+        { type: 'html', name: '<transform>', answer: 'Cabeça do documento.' },
+        { type: 'html', name: '<scale>', answer: 'Título da aba.' },
+        { type: 'html', name: '<rotate>', answer: 'Metadados técnicos.' },
+        { type: 'html', name: '<animation>', answer: 'Link de arquivo CSS.' },
+        { type: 'html', name: '<@keyframes>', answer: 'Estilos internos.' },
+        { type: 'html', name: '<filter>', answer: 'Código JavaScript.' },
+
+    ];
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    shuffle(items);
+
+    items.forEach((item, index) => {
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        cell.textContent = index + 1;
+        cell.dataset.name = item.name;
+        cell.dataset.answer = item.answer;
+        cell.dataset.type = item.type;
+
+        cell.addEventListener('click', function() {
+            if (this.classList.contains('revealed')) return;
+            
+            if (this.classList.contains('named')) {
+                this.classList.remove('named', 'type-html');
+                this.classList.add('revealed');
+                this.textContent = this.dataset.answer;
+                return;
+            }
+            
+            this.classList.add('named', 'type-html');
+            this.textContent = this.dataset.name;
+        });
+
+        minefield.appendChild(cell);
+    });
+</script>
+
+</body>
+</html>
